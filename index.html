@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTPRJ 2026 — Painel de Premiação & Medalhas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #162032;
+      --hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #fb923c;
+      --p4: #38bdf8;
+      --p5: #a78bfa;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1220px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.55rem; font-weight: 700; margin-top: 2px; color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #475569; }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 980px) { .controls { grid-template-columns: 1fr 1fr 1fr; } }
+    @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+
+    input, select, button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s; }
+    button:hover { background: #334155; }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button.primary:hover { background: #fbbf24; }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .alpha-btn {
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+    .alpha-btn:hover { background: var(--surface); color: var(--text); }
+    .alpha-btn.active { background: var(--accent); color: #0f172a; font-weight: 700; }
+    .alpha-btn.disabled { opacity: 0.25; pointer-events: none; }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    .accordion-list { display: flex; flex-direction: column; gap: 8px; }
+    .acc-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .acc-item:hover { border-color: #475569; }
+    .acc-item.delivered { opacity: 0.52; border-style: dashed; }
+    .acc-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .acc-header:hover { background: var(--hover); }
+    .acc-left { display: flex; align-items: center; gap: 10px; }
+    .chevron {
+      display: inline-block;
+      width: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      transition: transform 0.18s ease;
+    }
+    .acc-item.open .chevron { transform: rotate(90deg); color: var(--accent); }
+    .check-deliver { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .athlete-name { font-size: 0.98rem; font-weight: 700; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .b-total { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .b-1 { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
+    .b-2 { color: var(--silver); border-color: rgba(203, 213, 225, 0.4); }
+    .b-3 { color: var(--bronze); border-color: rgba(251, 146, 60, 0.4); }
+    .b-4 { color: var(--p4); border-color: rgba(56, 189, 248, 0.4); }
+    .b-5 { color: var(--p5); border-color: rgba(167, 139, 250, 0.4); }
+
+    .acc-body {
+      display: none;
+      padding: 12px 18px 16px 36px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+    .acc-item.open .acc-body { display: block; }
+    .mod-group {
+      margin-bottom: 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent);
+    }
+    .mod-group:last-child { margin-bottom: 0; }
+    .mod-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .medal-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      margin-bottom: 4px;
+      background: #0f172a;
+      border-radius: 7px;
+      font-size: 0.85rem;
+    }
+    .pos-pill {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.76rem;
+    }
+    .pos-1 { background: rgba(251, 191, 36, 0.18); color: var(--gold); }
+    .pos-2 { background: rgba(203, 213, 225, 0.18); color: var(--silver); }
+    .pos-3 { background: rgba(217, 119, 6, 0.22); color: var(--bronze); }
+    .pos-4 { background: rgba(56, 189, 248, 0.16); color: var(--p4); }
+    .pos-5 { background: rgba(167, 139, 250, 0.16); color: var(--p5); }
+
+    .tree-mod {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .tree-mod-head {
+      padding: 13px 18px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+    .tree-mod-head:hover { background: var(--hover); }
+    .tree-mod-body {
+      display: none;
+      padding: 10px 18px 16px 26px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+    .tree-mod.open .tree-mod-body { display: block; }
+    .tree-div {
+      margin-bottom: 12px;
+      padding-left: 14px;
+      border-left: 2px solid #475569;
+    }
+    .tree-div-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .tree-cat {
+      margin-bottom: 8px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(245, 158, 11, 0.45);
+    }
+    .tree-cat-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .tree-podium-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px;
+    }
+
+    .stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .stage-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-athlete { font-size: 1.8rem; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+    .stage-sub { color: var(--muted); font-size: 1rem; margin-bottom: 18px; }
+
+    /* Aba 4: Visualização de Impressão Compacta (Prévia na tela e folha no papel) */
+    .print-sheet-wrapper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .print-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .print-sheet-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .print-sheet-header span {
+      font-size: 0.8rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      line-height: 1.32;
+    }
+    .print-table th {
+      background: #1e293b;
+      color: #ffffff;
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border: 1px solid #1e293b;
+    }
+    .print-table td {
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      color: #0f172a;
+    }
+    .print-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .print-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pt-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #334155;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+    .pt-name {
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .pt-counts {
+      font-weight: 700;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .pt-medals-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 10px;
+    }
+    .pt-chip {
+      display: inline-block;
+      font-size: 0.76rem;
+    }
+    .pt-chip strong {
+      font-weight: 800;
+    }
+
+    /* Layout 2 Colunas Compacto para Modo Modalidade na Impressão */
+    .print-mod-columns {
+      column-count: 2;
+      column-gap: 18px;
+    }
+    @media (max-width: 760px) {
+      .print-mod-columns { column-count: 1; }
+    }
+    .pm-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #ffffff;
+    }
+    .pm-mod-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      background: #1e293b;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin: 10px 0 6px 0;
+      break-after: avoid;
+    }
+    .pm-div-title {
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .pm-cat-line {
+      font-size: 0.74rem;
+      margin-bottom: 2px;
+      color: #1e293b;
+    }
+    .pm-cat-name {
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* REGRAS DE IMPRESSÃO OTIMIZADAS PARA ECONOMIA DE PAPEL E ALTA LEGIBILIDADE */
+    @page {
+      size: A4 portrait;
+      margin: 9mm 9mm 9mm 9mm;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 9pt !important;
+        line-height: 1.25 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; }
+      header, .stats-grid, .tabs, .controls, .alpha-bar, .toolbar-row, .no-print {
+        display: none !important;
+      }
+      /* Força exibir apenas o painel de impressão compacta ao imprimir */
+      .tab-panel { display: none !important; }
+      #tab-impressao { display: block !important; }
+      .print-sheet-wrapper {
+        border: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      .print-table {
+        font-size: 7.6pt !important;
+        line-height: 1.22 !important;
+      }
+      .print-table th {
+        padding: 4px 6px !important;
+        font-size: 7pt !important;
+        background: #1e293b !important;
+        color: #ffffff !important;
+      }
+      .print-table td {
+        padding: 3.5px 6px !important;
+        border: 0.6pt solid #94a3b8 !important;
+      }
+      .pt-chip { font-size: 7.3pt !important; }
+      .print-mod-columns { column-count: 2 !important; column-gap: 12px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>FTPRJ — Temporada 2026 • Controle de Premiação</h1>
+        <div class="subtitle">ACG, TRP, Desafio do Aço, NRA, SR e IPSC (1º ao 5º lugar) • 154 Atletas • 459 Medalhas</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnExportCsv">Exportar CSV</button>
+        <button class="primary" id="btnPrintPage">Imprimir Folha Compacta (PDF)</button>
+      </div>
+    </header>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-atletas">1. Por Atleta (Compacto)</button>
+      <button class="tab-btn" data-tab="tab-modalidades">2. Por Modalidade / Divisão</button>
+      <button class="tab-btn" data-tab="tab-palco">3. Modo Palco (Chamada 1 a 1)</button>
+      <button class="tab-btn" data-tab="tab-impressao">4. Folha de Impressão (Econômica)</button>
+    </div>
+
+    <div id="tab-atletas" class="tab-panel active">
+      <div class="controls">
+        <input type="text" id="search" placeholder="Buscar atleta, divisão ou categoria..." />
+        <select id="filterMod">
+          <option value="">Todas Modalidades</option>
+          <option value="ACG">ACG</option>
+          <option value="TRP">TRP</option>
+          <option value="DESAFIO DO AÇO">DESAFIO DO AÇO</option>
+          <option value="NRA">NRA</option>
+          <option value="SR">SR</option>
+          <option value="IPSC">IPSC</option>
+        </select>
+        <select id="filterPos">
+          <option value="">Todas Colocações</option>
+          <option value="1">1º Lugar</option>
+          <option value="2">2º Lugar</option>
+          <option value="3">3º Lugar</option>
+          <option value="4">4º Lugar</option>
+          <option value="5">5º Lugar</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">Todos (Entregues e Pendentes)</option>
+          <option value="pending">Apenas Pendentes</option>
+          <option value="delivered">Apenas Entregues</option>
+        </select>
+        <select id="sortBy">
+          <option value="alpha">Ordem Alfabética (A–Z)</option>
+          <option value="total">Maior Total de Medalhas</option>
+          <option value="gold">Mais 1º Lugares</option>
+        </select>
+        <button id="btnResetFilters">Limpar</button>
+      </div>
+
+      <div class="alpha-bar" id="alphaBar"></div>
+
+      <div class="toolbar-row">
+        <span id="resultCount"></span>
+        <div class="toolbar-actions">
+          <button class="btn-sm" id="btnExpandAll">Expandir Todos</button>
+          <button class="btn-sm" id="btnCollapseAll">Recolher Todos</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="list"></div>
+    </div>
+
+    <div id="tab-modalidades" class="tab-panel">
+      <div class="toolbar-row">
+        <span>Clique em uma modalidade para expandir suas divisões e pódios (1º ao 5º)</span>
+        <div class="toolbar-actions">
+          <button class="btn-sm" id="btnExpandMods">Expandir Modalidades</button>
+          <button class="btn-sm" id="btnCollapseMods">Recolher Modalidades</button>
+        </div>
+      </div>
+      <div id="modTree"></div>
+    </div>
+
+    <div id="tab-palco" class="tab-panel">
+      <div class="stage-box" id="stageBox"></div>
+    </div>
+
+    <div id="tab-impressao" class="tab-panel">
+      <div class="toolbar-row no-print">
+        <span>Layout de alta densidade (preto no branco, tabela compacta com caixinha de check para mesa de entrega)</span>
+        <div class="toolbar-actions">
+          <select id="printLayoutMode" class="btn-sm">
+            <option value="atleta">Tabela por Atleta (A–Z) • ~6–8 folhas A4</option>
+            <option value="modalidade">Guia por Modalidade / Divisão (2 colunas) • ~5–6 folhas A4</option>
+          </select>
+          <select id="printOnlyPending" class="btn-sm">
+            <option value="all">Todos os Atletas (154)</option>
+            <option value="pending">Apenas Pendentes de Entrega</option>
+          </select>
+          <button class="btn-sm primary" id="btnPrintNow">Imprimir / Salvar PDF Agora</button>
+        </div>
+      </div>
+      <div class="print-sheet-wrapper" id="printSheetArea"></div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_DATA = [{"atleta": "ADEVILSON IGNACIO DO PRADO", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SENIOR", "posicao": 2}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "NRA", "divisao": "NRA - LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "TRP", "divisao": "TRP 10 - CARABINA PUMA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "TRP", "divisao": "TRP 10 - CARABINA PUMA", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA RIMFIRE", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "NRA", "divisao": "NRA - LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ADRIANO DEFANTI FARIAS MELLO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "NRA", "divisao": "NRA - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "SR", "divisao": "SR 10 - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "SR", "divisao": "SR 10 - STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "TRP", "divisao": "TRP 15 - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "AIRTON JUNIO MINGUTA GOMES", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ALANA TARDEM CUCCO", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "LADY", "posicao": 2}, {"atleta": "ALEX MANSERA ROSA", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ALEX MANSERA ROSA", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ALEXANDRE BARBOZA", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ALEXANDRE BARBOZA", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ALEXANDRE BARBOZA", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 5}, {"atleta": "ALEXANDRO DA COSTA KOSS", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ALEXANDRO DA COSTA KOSS", "modalidade": "TRP", "divisao": "TRP 15 - OPEN", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ALEXANDRO DA COSTA KOSS", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ALEXSANDRE MOTA BATISTA", "modalidade": "DESAFIO DO AÇO", "divisao": "CLASSIC", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ANA GRISELDA DA ROSA ANTONIO", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "LADY", "posicao": 1}, {"atleta": "ANDERSON CARVALHO PINTO", "modalidade": "TRP", "divisao": "TRP 15 - CLASSIC", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ANDERSON CARVALHO PINTO", "modalidade": "TRP", "divisao": "TRP 15 - CLASSIC", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ANDERSON CARVALHO PINTO", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "SENIOR", "posicao": 2}, {"atleta": "ANDREA CAMELIER SOBREIRA", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "LADY", "posicao": 1}, {"atleta": "ANDREA CAMELIER SOBREIRA", "modalidade": "TRP", "divisao": "TRP 10 - CCP OPTICS", "categoria": "LADY", "posicao": 1}, {"atleta": "ANDREA CAMELIER SOBREIRA", "modalidade": "TRP", "divisao": "TRP 10 - CCP OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ANDREA CAMELIER SOBREIRA", "modalidade": "TRP", "divisao": "TRP 10 - FUZIL INDOOR", "categoria": "DAMA", "posicao": 1}, {"atleta": "ANDREA CAMELIER SOBREIRA", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "LADY", "posicao": 2}, {"atleta": "ANDRÉ LUIZ VALBÃO BASTOS", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "ANDRÉ LUIZ VALBÃO BASTOS", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ANDRÉ LUIZ VALBÃO BASTOS", "modalidade": "TRP", "divisao": "TRP 15 - LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ANTONIO ADOLPHO DE ALMEIDA SOUZA", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "AUGUSTO EDUARDO MIRANDA PINTO", "modalidade": "SR", "divisao": "SR 15 - PISTOLA FOGO CIRCULAR", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "AUGUSTO EDUARDO MIRANDA PINTO", "modalidade": "TRP", "divisao": "TRP 15 - PRODUCTION", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "AUGUSTO EDUARDO MIRANDA PINTO", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE PISTOLA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "AURELIO MARCOS BARRETO FRANÇA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "SENIOR", "posicao": 1}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "DESAFIO DO AÇO", "divisao": "REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "DESAFIO DO AÇO", "divisao": "REVÓLVER", "categoria": "SENIOR", "posicao": 1}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "OVERALL", "posicao": 2}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "SENIOR", "posicao": 3}, {"atleta": "BERNARDO DA COSTA PEREIRA YAMAGATA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "OVERALL", "posicao": 5}, {"atleta": "BRUNO ALMEIDA DA SILVA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "BRUNO CASAGRANDE DE SOUZA", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 2}, {"atleta": "BRUNO CASAGRANDE DE SOUZA", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "SÊNIOR", "posicao": 2}, {"atleta": "BRUNO CASAGRANDE DE SOUZA", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 3}, {"atleta": "BRUNO LUIZ SILVA SALGUEIRO", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "BRUNO LUIZ SILVA SALGUEIRO", "modalidade": "NRA", "divisao": "NRA - CCP OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "BRUNO LUIZ SILVA SALGUEIRO", "modalidade": "SR", "divisao": "SR 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "BRUNO ROMERO REIS BURLAMAQUI", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "CARLOS CESAR CARVALHAES", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "OVERALL", "posicao": 4}, {"atleta": "CARLOS EMILIO SOARES ESTRELLA", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "CARLOS EMILIO SOARES ESTRELLA", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CARLOS FREDERICO BONFIM MANO", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CARLOS RENATO GUERRA DA FONSECA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CESAR KAMITANI", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ÓTICA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CESAR KAMITANI", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ÓTICA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "CINTIA PESSANHA DE ARAUJO DO PRADO", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "CINTIA PESSANHA DE ARAUJO DO PRADO", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "LADY SENIOR", "posicao": 2}, {"atleta": "CINTIA PESSANHA DE ARAUJO DO PRADO", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "LADY SENIOR", "posicao": 2}, {"atleta": "CINTIA PESSANHA DE ARAUJO DO PRADO", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "LADY SENIOR", "posicao": 3}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - CCP IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - CCP IRON", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - CCP OPTICS", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ÓTICA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "SR", "divisao": "SR 15 - CCP IRON", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "SR", "divisao": "SR 15 - CCP OPTICS", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - CCP IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - CCP IRON", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - CCP OPTICS", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE REVÓLVER", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - SNUBBY 5 TIROS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - SNUBBY 5 TIROS", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "SENIOR", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - CCP OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "SR", "divisao": "SR 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE IRON", "categoria": "OVERALL", "posicao": 3}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "OVERALL", "posicao": 3}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ÓTICA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "SÊNIOR", "posicao": 3}, {"atleta": "CLEBER LOPES ASSUMPCAO", "modalidade": "TRP", "divisao": "TRP 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "CRISTIANO HAMMES", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "CRISTIANO HAMMES", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "CRISTIANO HAMMES", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "SÊNIOR", "posicao": 2}, {"atleta": "CÁSSIO LUIZ FERRAZ SARAIVA", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "DALTON TEIXEIRA DE LIMA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "DANIEL SOUZA VAZ", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DANIEL SOUZA VAZ", "modalidade": "DESAFIO DO AÇO", "divisao": "STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DARIO MONTE COSTA MARQUES", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "DARIO MONTE COSTA MARQUES", "modalidade": "SR", "divisao": "SR 10 - REVÓLVER", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "DARIO MONTE COSTA MARQUES", "modalidade": "SR", "divisao": "SR 10 - STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "DARIO MONTE COSTA MARQUES", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "DAVI LAVALLE CRUZ DE ASSIS", "modalidade": "TRP", "divisao": "TRP 10 - SNUBY (5 TIROS)", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO STANDARD", "categoria": "DAMA", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "DAMA", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "LADY", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "LADY", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - CCP IRON", "categoria": "LADY", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - CCP IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "LADY", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "DEBORA CARVALHO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "LADY", "posicao": 1}, {"atleta": "DIANA YOLANDA STEIGER RIBAS", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "DIEGO CARVALHO NOGUEIRA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "DIEGO VILLAS BOAS DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "DOUGLAS MESSIAS FEDÓCEO", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "NRA", "divisao": "NRA - CCP OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "NRA", "divisao": "NRA - CCP OPTICS", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "TRP", "divisao": "TRP 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "EDUARDO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "EDUARDO JOSÉ MONTEIRO DE SÁ PALMEIRA", "modalidade": "TRP", "divisao": "TRP 15 - LIGHT", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ELISANGELA DUTRA DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "LADY", "posicao": 1}, {"atleta": "ERICA BATISTA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "ERICK FERREIRA FRANCO", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "FABIANO MAGALHAES VIDIGAL", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FABIANO MAGALHAES VIDIGAL", "modalidade": "SR", "divisao": "SR 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FABIANO MAGALHAES VIDIGAL", "modalidade": "SR", "divisao": "SR 15 - PISTOLA FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FABIANO MAGALHAES VIDIGAL", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA RIMFIRE", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 10 - STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 10 - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 10 - STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "FAUSTO CEZAR DE FIGUEIREDO", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "FELIPE GOMES FLOR DA SILVA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "FELIPE SALDANHA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "OVERALL", "posicao": 4}, {"atleta": "FERNANDO ANDRÉ REZENDE DO PRADO", "modalidade": "NRA", "divisao": "NRA - CCP IRON", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "FERNANDO ANDRÉ REZENDE DO PRADO", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "FERNANDO ANDRÉ REZENDE DO PRADO", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "FERNANDO AUGUSTO ULLMANN TÖBE", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "FERNANDO CRISTOVAO PEREIRA GOMES", "modalidade": "DESAFIO DO AÇO", "divisao": "STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "FERNANDO CRISTOVAO PEREIRA GOMES", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "FERNANDO CRISTOVAO PEREIRA GOMES", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "FERNANDO CRISTOVAO PEREIRA GOMES", "modalidade": "DESAFIO DO AÇO", "divisao": "STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "FERNANDO LOUREIRO STAVALE", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "FERNANDO SALLES DE MENDONÇA", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FERNANDO SALLES DE MENDONÇA", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "FRANCISCO SILVA FARIA", "modalidade": "TRP", "divisao": "TRP 10 - OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "FRANCISCO SILVA FARIA", "modalidade": "TRP", "divisao": "TRP 10 - OPEN", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "GABRIELA CARVALHO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE OPEN", "categoria": "LADY", "posicao": 1}, {"atleta": "GABRIELA CARVALHO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "LADY", "posicao": 1}, {"atleta": "GABRIELA CARVALHO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "LADY", "posicao": 2}, {"atleta": "GABRIELA CARVALHO CAVALCANTI REGO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "LADY", "posicao": 3}, {"atleta": "GIANCARLO GOMES MONTEIRO NAPOLI", "modalidade": "DESAFIO DO AÇO", "divisao": "REVÓLVER", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "GIANCARLO GOMES MONTEIRO NAPOLI", "modalidade": "DESAFIO DO AÇO", "divisao": "REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "GLAUCIA AZEVEDO LOBEL", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "GUILHERME DE OLIVEIRA FONTENELE", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "OVERALL", "posicao": 2}, {"atleta": "GUILHERME DE OLIVEIRA FONTENELE", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 4}, {"atleta": "GUILHERME LUIZ FONTAO DA SILVA", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "GUSTAVO DE LIMA FERREIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "GUSTAVO DE LIMA FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "GUSTAVO DE LIMA FERREIRA", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ÓTICA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "GUSTAVO DE LIMA FERREIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "GUSTAVO DE LIMA FERREIRA", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 5}, {"atleta": "HELIO FOSSATI SIMOES NETO", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "INICIANTE", "posicao": 3}, {"atleta": "HERNANDES COUTINHO FAGUNDES", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "HERNANDES COUTINHO FAGUNDES", "modalidade": "TRP", "divisao": "TRP 15 - PRODUCTION", "categoria": "OVERALL", "posicao": 2}, {"atleta": "HERNANDES COUTINHO FAGUNDES", "modalidade": "TRP", "divisao": "TRP 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "HORACIO OLIVEIRA CARIELLO", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "HORACIO OLIVEIRA CARIELLO", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "IGOR ACHILLES BONDARCZUK", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 3}, {"atleta": "IGOR ACHILLES BONDARCZUK", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SENIOR", "posicao": 3}, {"atleta": "IGOR ACHILLES BONDARCZUK", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 3}, {"atleta": "ITALO ALVES DE FREITAS", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "SENIOR", "posicao": 3}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "OVERALL", "posicao": 1}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "OVERALL", "posicao": 3}, {"atleta": "IVAN MOYSÉS AYUPE", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JAIME JOSE DE OLIVEIRA JUNIOR", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JAIME JOSE DE OLIVEIRA JUNIOR", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JAIME JOSE DE OLIVEIRA JUNIOR", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JAIME JOSE DE OLIVEIRA JUNIOR", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "JAIME JOSE DE OLIVEIRA JUNIOR", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JESSIKA BRIGGS CLIMACO DAS CHAGAS", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "LADY", "posicao": 4}, {"atleta": "JOAO CARLOS DA CUNHA JUNIOR", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "SÊNIOR", "posicao": 2}, {"atleta": "JOAQUIM ARMENIO DA CUNHA ALVES FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "JONAS LEONAM DA SILVA PALOMANES", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JONATHAN MARINS DO ESPIRITO SANTO", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JONATHAN MARINS DO ESPIRITO SANTO", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JORGE MARCELO GONÇALVES VIÇOSO", "modalidade": "TRP", "divisao": "TRP 15 - LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "JORGE NOGUEIRA MANSUR", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "SENIOR", "posicao": 1}, {"atleta": "JORGE ROBERTO FEDOCIO JUNIOR", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "JOSE ROSA DE ALMEIDA FILHO", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JOSE ROSA DE ALMEIDA FILHO", "modalidade": "TRP", "divisao": "TRP 15 - SNUBBY 5 TIROS", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JOSE ROSA DE ALMEIDA FILHO", "modalidade": "SR", "divisao": "SR 15 - REVOLVER FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JOSE ROSA DE ALMEIDA FILHO", "modalidade": "TRP", "divisao": "TRP 15 - SNUBBY 5 TIROS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JOÃO BAPTISTA PAES RANGEL", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "SENIOR", "posicao": 1}, {"atleta": "JOÃO BAPTISTA PAES RANGEL", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "OVERALL", "posicao": 4}, {"atleta": "JOÃO EDUARDO DE SALLES NOBRE", "modalidade": "TRP", "divisao": "TRP 10 - FUZIL INDOOR", "categoria": "OVERALL", "posicao": 1}, {"atleta": "JOÃO EDUARDO DE SALLES NOBRE", "modalidade": "TRP", "divisao": "TRP 10 - FUZIL INDOOR", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "JOÃO EDUARDO DE SALLES NOBRE", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "JOÃO EDUARDO DE SALLES NOBRE", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "SR", "divisao": "SR 15 - OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "SR", "divisao": "SR 15 - OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "JOÃO NEVES JUNIOR", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "OVERALL", "posicao": 3}, {"atleta": "JULIANA FERREIRA VIEIRA", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "LADY", "posicao": 1}, {"atleta": "JULIANA FERREIRA VIEIRA", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA RIMFIRE", "categoria": "LADY", "posicao": 1}, {"atleta": "JULIANA FERREIRA VIEIRA", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "LADY", "posicao": 2}, {"atleta": "JULIANA FERREIRA VIEIRA", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA RIMFIRE", "categoria": "OVERALL", "posicao": 2}, {"atleta": "KELI MONALI DO ROCIO PORTELLA KAMITANI", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "KELI MONALI DO ROCIO PORTELLA KAMITANI", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "LADY SENIOR", "posicao": 2}, {"atleta": "KELI MONALI DO ROCIO PORTELLA KAMITANI", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "LADY SENIOR", "posicao": 2}, {"atleta": "KLAUS HANSER DE FREITAS", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "SENIOR", "posicao": 1}, {"atleta": "KLAUS HANSER DE FREITAS", "modalidade": "SR", "divisao": "SR 15 - OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "KLAUS HANSER DE FREITAS", "modalidade": "SR", "divisao": "SR 15 - OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ÓTICA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "RIMFIRE IRON", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "TRP", "divisao": "TRP 15 - OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "TRP", "divisao": "TRP 15 - SNUBBY 5 TIROS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "SR", "divisao": "SR 15 - OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "SR", "divisao": "SR 15 - PISTOLA FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 3}, {"atleta": "LEANDRO DE SOUZA MOREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "OVERALL", "posicao": 5}, {"atleta": "LEONARDO CURY MAROUN CIANNELLA", "modalidade": "DESAFIO DO AÇO", "divisao": "ARMA ALMA LISA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "LUCCA VALREN MARTINS DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "LUCIANO SOARES GOMES", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "OVERALL", "posicao": 1}, {"atleta": "LUIS ENRIQUE DÁVILA CABALLERO", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "INICIANTE", "posicao": 2}, {"atleta": "LUIS FERNANDO FONSECA DE OLIVEIRA", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "OVERALL", "posicao": 5}, {"atleta": "LUIS MIGUEL JACINTO MATEUS RODRIGUES SONO", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "LUIS MIGUEL JACINTO MATEUS RODRIGUES SONO", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION OPTICS", "categoria": "SENIOR", "posicao": 1}, {"atleta": "LUIS MIGUEL JACINTO MATEUS RODRIGUES SONO", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "LUIZ ALENCAR KIREEFF DE MORAES", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "LUIZ ALENCAR KIREEFF DE MORAES", "modalidade": "NRA", "divisao": "NRA - LIGHT", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "LUIZ ALENCAR KIREEFF DE MORAES", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "LUIZ ALENCAR KIREEFF DE MORAES", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "OVERALL", "posicao": 5}, {"atleta": "LUIZ CARLOS FAILDE DE SOUZA", "modalidade": "DESAFIO DO AÇO", "divisao": "STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "LUIZ CESAR RODRIGUES CORREIA LIMA", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "SUPER SENIOR", "posicao": 3}, {"atleta": "LUIZ CLAUDIO SOARES SEMEDO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ABERTA", "categoria": "SENIOR", "posicao": 1}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "SENIOR", "posicao": 1}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "TRP", "divisao": "TRP 15 - REVÓLVER", "categoria": "SENIOR", "posicao": 1}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "TRP", "divisao": "TRP 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "LUIZ OTAVIO BIANCHINI LAYDNER", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ABERTA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "MANOEL TEIXEIRA PRIORI", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "MARCELLUS BARBOSA LEITE", "modalidade": "SR", "divisao": "SR 10 - STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "MARCELO BASTOS DE SOUZA", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "INICIANTE", "posicao": 2}, {"atleta": "MARCELO DAVIDSON TRISTÃO BORGES", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "MARCELO GOMES DA SILVA", "modalidade": "DESAFIO DO AÇO", "divisao": "OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "MARCELO GOMES DA SILVA", "modalidade": "DESAFIO DO AÇO", "divisao": "OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MARCELO GOMES DA SILVA", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "SENIOR", "posicao": 2}, {"atleta": "MARCELO PEDROZA MARTINS", "modalidade": "SR", "divisao": "SR 10 - CCP IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "MARCELO PEDROZA MARTINS", "modalidade": "SR", "divisao": "SR 10 - OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "MARCELO PEDROZA MARTINS", "modalidade": "SR", "divisao": "SR 15 - CCP IRON", "categoria": "OVERALL", "posicao": 1}, {"atleta": "MARCO AURELIO RODRIGUES DO PRADO", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "MARCO AURELIO RODRIGUES DO PRADO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "MARCO AURELIO RODRIGUES DO PRADO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 4}, {"atleta": "MARCOS ANTONIO SILVA DE AMORIM", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "OVERALL", "posicao": 4}, {"atleta": "MARCOS NUNES FONSECA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "MARCOS NUNES FONSECA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "PARATLETA CADEIRANTE", "posicao": 1}, {"atleta": "MARCOS NUNES FONSECA", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MARIA EDUARDA FERREIRA DE CARVALHO GOMES", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "LADY", "posicao": 2}, {"atleta": "MARINA LLACER TROTTI", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "LADY", "posicao": 1}, {"atleta": "MARINA LLACER TROTTI", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "OVERALL", "posicao": 4}, {"atleta": "MARINA RANGEL EYER SANTOS", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "LADY", "posicao": 1}, {"atleta": "MARINA RANGEL EYER SANTOS", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "LADY", "posicao": 1}, {"atleta": "MARINA RANGEL EYER SANTOS", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "LADY", "posicao": 2}, {"atleta": "MARINA RANGEL EYER SANTOS", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "OVERALL", "posicao": 4}, {"atleta": "MATHEUS MOREIRA DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "INICIANTE", "posicao": 1}, {"atleta": "MATHEUS MOREIRA DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MAURICIO HENRIQUE GOMES CALDAS", "modalidade": "DESAFIO DO AÇO", "divisao": "STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MAURICIO HENRIQUE GOMES CALDAS", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ÓTICA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MAURICIO HENRIQUE GOMES CALDAS", "modalidade": "TRP", "divisao": "TRP 15 - OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "MAURICIO REAL FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MAURICIO REAL FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "SENIOR", "posicao": 2}, {"atleta": "MAURO DE CASTRO PELLEGRINI", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "MAURO DE CASTRO PELLEGRINI", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "MAURO DE CASTRO PELLEGRINI", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MAURO DE CASTRO PELLEGRINI", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "MAURO DE CASTRO PELLEGRINI", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "MAURO SALLES TUPINAMBA", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "MIGUEL LUÍS FONTANA", "modalidade": "DESAFIO DO AÇO", "divisao": "PRODUCTION OPTICS", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "LADY", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "SR", "divisao": "SR 10 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "LADY", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "LADY", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "LADY", "posicao": 1}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "LADY", "posicao": 2}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "MILENE SIQUEIRA GOMES", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "MOARA SANTOS PÉRICO PINHEIRO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "LADY", "posicao": 2}, {"atleta": "MURILO COBUCCI SILVA ALMEIDA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "MURILO COBUCCI SILVA ALMEIDA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "NALDO JOSE MARINS TRAVASSO SARINHO", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "SUPER SÊNIOR", "posicao": 2}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "SENIOR", "posicao": 1}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 2}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "NILSON SALGADO DE OLIVEIRA", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "SENIOR", "posicao": 3}, {"atleta": "ORLANDO DE ALMEIDA SOARES JUNIOR", "modalidade": "TRP", "divisao": "TRP 10 - FUZIL INDOOR", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "ORLANDO DE ALMEIDA SOARES JUNIOR", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "PANDO ANGELOFF PANDEFF", "modalidade": "DESAFIO DO AÇO", "divisao": "ARMA ALMA LISA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PANDO ANGELOFF PANDEFF", "modalidade": "DESAFIO DO AÇO", "divisao": "ARMA ALMA LISA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "PATRICIA MARQUES PINTO CLARO", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "PATRICIA MARQUES PINTO CLARO", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "PAULO DE OLIVEIRA EUSTÁQUIO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "SUPER SÊNIOR", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "SR", "divisao": "SR 10 - CCP OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "SR", "divisao": "SR 10 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "SR", "divisao": "SR 10 - PISTOLA FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "SR", "divisao": "SR 10 - REVOLVER FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "TRP", "divisao": "TRP 10 - REVOLVER RIMFIRE", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "TRP", "divisao": "TRP 15 - FUZIL", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "SR", "divisao": "SR 15 - REVOLVER FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 2}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "TRP", "divisao": "TRP 10 - CCP OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA RIMFIRE", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PAULO JOSE TAVARES LESSA FILHO", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PAULO ROBERTO BELLI", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "PAULO ROBERTO BELLI", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PAULO ROBERTO DIAS JOSE MARIA", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "PAULO ROBERTO DIAS JOSE MARIA", "modalidade": "SR", "divisao": "SR 15 - REVOLVER FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PAULO ROBERTO DIAS JOSE MARIA", "modalidade": "SR", "divisao": "SR 15 - REVOLVER FOGO CIRCULAR", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "PAULO ROBERTO DIAS JOSE MARIA", "modalidade": "DESAFIO DO AÇO", "divisao": "ARMA ALMA LISA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "SENIOR", "posicao": 2}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "ACG", "divisao": "ARMA LONGA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 2}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "SENIOR", "posicao": 2}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "PEDRO EURICO CAVALCANTI REGO", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PEDRO NOGUEIRA KARLIS", "modalidade": "SR", "divisao": "SR 10 - REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "PEDRO NOGUEIRA KARLIS", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "OVERALL", "posicao": 2}, {"atleta": "PEDRO NOGUEIRA KARLIS", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PEDRO SILVA MATOS", "modalidade": "DESAFIO DO AÇO", "divisao": "REVÓLVER", "categoria": "OVERALL", "posicao": 3}, {"atleta": "PEDRO SILVA MATOS", "modalidade": "IPSC", "divisao": "HANDGUN - REVÓLVER", "categoria": "OVERALL", "posicao": 4}, {"atleta": "PRISCILLA BRITO DE CARVALHO", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "DAMA", "posicao": 1}, {"atleta": "PRISCILLA BRITO DE CARVALHO", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "LADY", "posicao": 2}, {"atleta": "RAFAEL JORGE CSURA SZENDRODI", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "RAFAEL JORGE CSURA SZENDRODI", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "SENIOR", "posicao": 1}, {"atleta": "RAFAEL JORGE CSURA SZENDRODI", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO OPEN", "categoria": "OVERALL", "posicao": 2}, {"atleta": "RAFAEL PORTELO DA CHÃ", "modalidade": "DESAFIO DO AÇO", "divisao": "CLASSIC", "categoria": "OVERALL", "posicao": 1}, {"atleta": "RAFAEL PORTELO DA CHÃ", "modalidade": "IPSC", "divisao": "HANDGUN - CLASSIC", "categoria": "OVERALL", "posicao": 2}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "TRP", "divisao": "TRP 15 - PRODUCTION", "categoria": "OVERALL", "posicao": 1}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "TRP", "divisao": "TRP 15 - PRODUCTION", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE PISTOLA", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "SENIOR", "posicao": 2}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "REGIS PINHEIRO LANDIM", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE PISTOLA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "RICARDO COSTA DIANA", "modalidade": "TRP", "divisao": "TRP 10 - PISTOLA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "RICARDO THIMOTEO GONÇALVES", "modalidade": "NRA", "divisao": "NRA - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "RICARDO THIMOTEO GONÇALVES", "modalidade": "TRP", "divisao": "TRP 15 - LIGHT", "categoria": "OVERALL", "posicao": 2}, {"atleta": "RICARDO THIMOTEO GONÇALVES", "modalidade": "SR", "divisao": "SR 15 - LIGHT", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ROBERTO LOURENÇO GOMES FILHO", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "ROBERTO LOURENÇO GOMES FILHO", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "OVERALL", "posicao": 5}, {"atleta": "RODRIGO JACCOUD DA SILVA", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - PISTOLA FOGO CIRCULAR", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - PISTOLA FOGO CIRCULAR", "categoria": "OVERALL", "posicao": 2}, {"atleta": "ROGÉRIO ATEM DE CARVALHO", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 3}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "GRAND SENJOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "GRAND SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ABERTA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ABERTA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - CCP OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - MINI RIFLE OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - REVÓLVER", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE PISTOLA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE PISTOLA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - RIMFIRE REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "DESAFIO DO AÇO", "divisao": "ARMA ALMA LISA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "ROMERO RODRIGUES DE AGUIAR", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "RONALDO GONÇALVES", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "OVERALL", "posicao": 1}, {"atleta": "RONALDO GONÇALVES", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "SENIOR", "posicao": 1}, {"atleta": "RUAM CAMPOS KELLY", "modalidade": "TRP", "divisao": "TRP 10 - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "RUAM CAMPOS KELLY", "modalidade": "TRP", "divisao": "TRP 10 - REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "RUAM CAMPOS KELLY", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "RUAM CAMPOS KELLY", "modalidade": "TRP", "divisao": "TRP 10 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "SANDRA REGINA FILIPPOV", "modalidade": "ACG", "divisao": "ARMA CURTA DE ALMA RAIADA", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "SANDRA REGINA FILIPPOV", "modalidade": "ACG", "divisao": "ARMA DE ALMA LISA", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "SANDREY DE SOUZA SANTOS", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "SÊNIOR", "posicao": 1}, {"atleta": "SANDREY DE SOUZA SANTOS", "modalidade": "TRP", "divisao": "TRP 15 - CARABINA PUMA", "categoria": "OVERALL", "posicao": 3}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "OVERALL", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "NRA", "divisao": "NRA - PISTOLA MIRA ABERTA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "OVERALL", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "SR", "divisao": "SR 15 - REVÓLVER", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "TRP", "divisao": "TRP 15 - OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "TRP", "divisao": "TRP 15 - OPEN", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "NRA", "divisao": "NRA - REVÓLVER MIRA ABERTA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "OVERALL", "posicao": 2}, {"atleta": "SERGIO WOOLF MEINICKE", "modalidade": "TRP", "divisao": "TRP 15 - PISTOLA", "categoria": "OVERALL", "posicao": 2}, {"atleta": "SILVANA DE FARIA LUCCA", "modalidade": "TRP", "divisao": "TRP 10 - OPEN", "categoria": "LADY SENIOR", "posicao": 1}, {"atleta": "SILVANA DE FARIA LUCCA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "LADY SENIOR", "posicao": 2}, {"atleta": "SILVIO DE OLIVEIRA DA SILVA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER IRON", "categoria": "OVERALL", "posicao": 5}, {"atleta": "SÉRGIO HADDAD DE OLIVEIRA", "modalidade": "IPSC", "divisao": "HANDGUN - STANDARD", "categoria": "PARATLETA NÃO CADEIRANTE", "posicao": 1}, {"atleta": "SÉRGIO LUIS MAGLIANO GARDEL", "modalidade": "DESAFIO DO AÇO", "divisao": "CARABINA SEMI-AUTO STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SÉRGIO LUIS MAGLIANO GARDEL", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE IRON", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SÉRGIO LUIS MAGLIANO GARDEL", "modalidade": "NRA", "divisao": "NRA - MINI RIFLE STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "SÉRGIO LUIS MAGLIANO GARDEL", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE STANDARD", "categoria": "SUPER SENIOR", "posicao": 1}, {"atleta": "THIAGO BORGES LASMAR", "modalidade": "IPSC", "divisao": "MINI RIFLE - SEMI-AUTO STANDARD", "categoria": "OVERALL", "posicao": 3}, {"atleta": "THIAGO HENRIQUES FERREIRA", "modalidade": "IPSC", "divisao": "CCP - PISTOL CALIBER OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "THIAGO HENRIQUES FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "OVERALL", "posicao": 1}, {"atleta": "TIAGO APOLINARIO CAPETINE", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION OPTICS", "categoria": "OVERALL", "posicao": 2}, {"atleta": "VINICIUS BARBOSA FERREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - PRODUCTION", "categoria": "OVERALL", "posicao": 4}, {"atleta": "VITOR PARREIRA BARCELOS", "modalidade": "DESAFIO DO AÇO", "divisao": "LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "VITOR PARREIRA BARCELOS", "modalidade": "IPSC", "divisao": "HANDGUN - LIGHT", "categoria": "OVERALL", "posicao": 1}, {"atleta": "WAGNER DA MOTTA", "modalidade": "DESAFIO DO AÇO", "divisao": "MINI RIFLE OPEN", "categoria": "SUPER SENIOR", "posicao": 2}, {"atleta": "WAGNER JOSE DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE STANDARD", "categoria": "OVERALL", "posicao": 1}, {"atleta": "WAGNER JOSE DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - MINI RIFLE STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "WAGNER JOSE DE CARVALHO", "modalidade": "SR", "divisao": "SR 15 - STANDARD", "categoria": "SENIOR", "posicao": 1}, {"atleta": "WALMIR CARARINE PEREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "OVERALL", "posicao": 1}, {"atleta": "WALMIR CARARINE PEREIRA", "modalidade": "IPSC", "divisao": "HANDGUN - OPEN", "categoria": "SENIOR", "posicao": 1}, {"atleta": "ÁLVARO JOSÉ PORTUGAL SOARES DA SILVA", "modalidade": "IPSC", "divisao": "HANDGUN - OPTICS", "categoria": "SÊNIOR", "posicao": 2}];
+
+    function safeLoadDelivered() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem('ftprj2026_delivered') || '[]'));
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    function safeSaveDelivered(setObj) {
+      try {
+        localStorage.setItem('ftprj2026_delivered', JSON.stringify([...setObj]));
+      } catch (err) {}
+    }
+
+    const deliveredSet = safeLoadDelivered();
+    const openSet = new Set();
+    let selectedLetter = '';
+    let stageIndex = 0;
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.add('active');
+      if (tabId === 'tab-modalidades') renderModTree();
+      if (tabId === 'tab-palco') renderStage();
+      if (tabId === 'tab-impressao') renderPrintSheet();
+    }
+
+    function toggleDelivered(name) {
+      if (deliveredSet.has(name)) deliveredSet.delete(name);
+      else deliveredSet.add(name);
+      safeSaveDelivered(deliveredSet);
+      render();
+      if (document.getElementById('tab-palco').classList.contains('active')) renderStage();
+      if (document.getElementById('tab-impressao').classList.contains('active')) renderPrintSheet();
+    }
+
+    function toggleAcc(name) {
+      if (openSet.has(name)) openSet.delete(name);
+      else openSet.add(name);
+      render();
+    }
+
+    function expandAll(state) {
+      const groups = getFilteredGroups();
+      if (state) groups.forEach(g => openSet.add(g.atleta));
+      else openSet.clear();
+      render();
+    }
+
+    function expandMods(state) {
+      document.querySelectorAll('.tree-mod').forEach(el => {
+        if (state) el.classList.add('open');
+        else el.classList.remove('open');
+      });
+    }
+
+    function setLetter(letter) {
+      selectedLetter = (selectedLetter === letter) ? '' : letter;
+      render();
+    }
+
+    function resetFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('filterMod').value = '';
+      document.getElementById('filterPos').value = '';
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('sortBy').value = 'alpha';
+      selectedLetter = '';
+      render();
+    }
+
+    function getFilteredGroups() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const mod = document.getElementById('filterMod').value;
+      const pos = document.getElementById('filterPos').value;
+      const status = document.getElementById('filterStatus').value;
+      const sortBy = document.getElementById('sortBy').value;
+
+      const filtered = RAW_DATA.filter(r => {
+        if (mod && r.modalidade !== mod) return false;
+        if (pos && String(r.posicao) !== pos) return false;
+        if (q) {
+          const hay = `${r.atleta} ${r.modalidade} ${r.divisao} ${r.categoria}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const map = new Map();
+      for (const r of filtered) {
+        if (!map.has(r.atleta)) map.set(r.atleta, []);
+        map.get(r.atleta).push(r);
+      }
+
+      let groups = [...map.entries()].map(([atleta, items]) => {
+        items.sort((a, b) => a.modalidade.localeCompare(b.modalidade) || a.posicao - b.posicao || a.divisao.localeCompare(b.divisao));
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        items.forEach(i => counts[i.posicao]++);
+        return { atleta, items, total: items.length, counts };
+      });
+
+      if (status === 'pending') groups = groups.filter(g => !deliveredSet.has(g.atleta));
+      if (status === 'delivered') groups = groups.filter(g => deliveredSet.has(g.atleta));
+      if (selectedLetter) {
+        groups = groups.filter(g => g.atleta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().startsWith(selectedLetter));
+      }
+
+      if (sortBy === 'alpha') groups.sort((a, b) => a.atleta.localeCompare(b.atleta));
+      else if (sortBy === 'total') groups.sort((a, b) => b.total - a.total || b.counts[1] - a.counts[1] || a.atleta.localeCompare(b.atleta));
+      else if (sortBy === 'gold') groups.sort((a, b) => b.counts[1] - a.counts[1] || b.total - a.total || a.atleta.localeCompare(b.atleta));
+
+      return groups;
+    }
+
+    function renderAlphaBar() {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const existing = new Set(RAW_DATA.map(r => r.atleta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()[0]));
+      const allBtn = `<button class="alpha-btn ${selectedLetter === '' ? 'active' : ''}" data-letter="">Todos</button>`;
+      const btns = letters.map(l => {
+        const has = existing.has(l);
+        const cls = !has ? 'disabled' : (selectedLetter === l ? 'active' : '');
+        return `<button class="alpha-btn ${cls}" data-letter="${l}">${l}</button>`;
+      }).join('');
+      const bar = document.getElementById('alphaBar');
+      bar.innerHTML = allBtn + btns;
+      bar.querySelectorAll('.alpha-btn[data-letter]').forEach(btn => {
+        btn.addEventListener('click', () => setLetter(btn.dataset.letter));
+      });
+    }
+
+    function render() {
+      renderAlphaBar();
+      const groups = getFilteredGroups();
+      const totalMedals = groups.reduce((acc, g) => acc + g.total, 0);
+      const totalAthletes = groups.length;
+      const totalGold = groups.reduce((acc, g) => acc + g.counts[1], 0);
+      const deliveredCount = groups.filter(g => deliveredSet.has(g.atleta)).length;
+
+      document.getElementById('stats').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Atletas Premiados</div><div class="stat-value">${totalAthletes}</div></div>
+        <div class="stat-card"><div class="stat-label">Total de Medalhas</div><div class="stat-value">${totalMedals}</div></div>
+        <div class="stat-card"><div class="stat-label">Medalhas 1º Lugar</div><div class="stat-value">${totalGold}</div></div>
+        <div class="stat-card"><div class="stat-label">Entregues (Checklist)</div><div class="stat-value">${deliveredCount} / ${totalAthletes}</div></div>
+      `;
+
+      document.getElementById('resultCount').textContent = `Exibindo ${totalAthletes} atleta(s) • Clique no nome para abrir as medalhas`;
+
+      const listEl = document.getElementById('list');
+      if (!groups.length) {
+        listEl.innerHTML = `<div class="empty">Nenhum atleta encontrado para os filtros aplicados.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = groups.map((g, idx) => {
+        const isDel = deliveredSet.has(g.atleta);
+        const isOpen = openSet.has(g.atleta);
+        const badges = [1, 2, 3, 4, 5]
+          .filter(p => g.counts[p] > 0)
+          .map(p => `<span class="badge b-${p}">${g.counts[p]}x ${p}º</span>`)
+          .join('');
+
+        const byMod = new Map();
+        g.items.forEach(i => {
+          if (!byMod.has(i.modalidade)) byMod.set(i.modalidade, []);
+          byMod.get(i.modalidade).push(i);
+        });
+
+        const modBlocks = [...byMod.entries()].map(([modName, modItems]) => {
+          const rows = modItems.map(i => `
+            <div class="medal-row">
+              <span class="pos-pill pos-${i.posicao}">${i.posicao}º</span>
+              <span><strong>${escapeAttr(i.divisao)}</strong> <span style="color:var(--muted)">• ${escapeAttr(i.categoria)}</span></span>
+            </div>
+          `).join('');
+          return `
+            <div class="mod-group">
+              <div class="mod-title">${escapeAttr(modName)} (${modItems.length})</div>
+              ${rows}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="acc-item ${isDel ? 'delivered' : ''} ${isOpen ? 'open' : ''}" data-idx="${idx}">
+            <div class="acc-header">
+              <div class="acc-left">
+                <span class="chevron">▶</span>
+                <input type="checkbox" class="check-deliver" ${isDel ? 'checked' : ''} title="Marcar medalhas como entregues" />
+                <span class="athlete-name">${escapeAttr(g.atleta)}</span>
+              </div>
+              <div class="badges">
+                <span class="badge b-total">Total: ${g.total}</span>
+                ${badges}
+              </div>
+            </div>
+            <div class="acc-body">${modBlocks}</div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.acc-item').forEach((item, idx) => {
+        const athName = groups[idx].atleta;
+        const header = item.querySelector('.acc-header');
+        const chk = item.querySelector('.check-deliver');
+        if (header) header.addEventListener('click', () => toggleAcc(athName));
+        if (chk) chk.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          toggleDelivered(athName);
+        });
+      });
+    }
+
+    function renderModTree() {
+      const mods = ["ACG", "TRP", "DESAFIO DO AÇO", "NRA", "SR", "IPSC"];
+      const html = mods.map((mod, idx) => {
+        const modItems = RAW_DATA.filter(r => r.modalidade === mod);
+        const divMap = new Map();
+        modItems.forEach(r => {
+          if (!divMap.has(r.divisao)) divMap.set(r.divisao, new Map());
+          const catMap = divMap.get(r.divisao);
+          if (!catMap.has(r.categoria)) catMap.set(r.categoria, []);
+          catMap.get(r.categoria).push(r);
+        });
+
+        const divBlocks = [...divMap.entries()].map(([divName, catMap]) => {
+          const catBlocks = [...catMap.entries()].map(([catName, winners]) => {
+            winners.sort((a, b) => a.posicao - b.posicao);
+            const pills = winners.map(w => `
+              <div class="medal-row">
+                <span class="pos-pill pos-${w.posicao}">${w.posicao}º</span>
+                <span>${escapeAttr(w.atleta)}</span>
+              </div>
+            `).join('');
+            return `
+              <div class="tree-cat">
+                <div class="tree-cat-title">${escapeAttr(catName)}</div>
+                <div class="tree-podium-list">${pills}</div>
+              </div>
+            `;
+          }).join('');
+          return `
+            <div class="tree-div">
+              <div class="tree-div-title">${escapeAttr(divName)}</div>
+              ${catBlocks}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="tree-mod ${idx === 0 ? 'open' : ''}">
+            <div class="tree-mod-head">
+              <span>▶ ${escapeAttr(mod)}</span>
+              <span class="badge b-total">${modItems.length} medalhas</span>
+            </div>
+            <div class="tree-mod-body">${divBlocks}</div>
+          </div>
+        `;
+      }).join('');
+      const treeEl = document.getElementById('modTree');
+      treeEl.innerHTML = html;
+      treeEl.querySelectorAll('.tree-mod-head').forEach(head => {
+        head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
+      });
+    }
+
+    function renderStage() {
+      const groups = getFilteredGroups();
+      const box = document.getElementById('stageBox');
+      if (!groups.length) {
+        box.innerHTML = `<div class="empty">Nenhum atleta na lista atual para chamada no palco.</div>`;
+        return;
+      }
+      if (stageIndex >= groups.length) stageIndex = 0;
+      if (stageIndex < 0) stageIndex = groups.length - 1;
+
+      const g = groups[stageIndex];
+      const isDel = deliveredSet.has(g.atleta);
+
+      const byMod = new Map();
+      g.items.forEach(i => {
+        if (!byMod.has(i.modalidade)) byMod.set(i.modalidade, []);
+        byMod.get(i.modalidade).push(i);
+      });
+
+      const modBlocks = [...byMod.entries()].map(([modName, modItems]) => `
+        <div class="mod-group">
+          <div class="mod-title">${escapeAttr(modName)} (${modItems.length})</div>
+          ${modItems.map(i => `
+            <div class="medal-row" style="font-size:1rem; padding:8px 12px;">
+              <span class="pos-pill pos-${i.posicao}" style="font-size:0.9rem;">${i.posicao}º</span>
+              <span><strong>${escapeAttr(i.divisao)}</strong> <span style="color:var(--muted)">• ${escapeAttr(i.categoria)}</span></span>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        <div class="stage-nav">
+          <div>Atleta <strong>${stageIndex + 1}</strong> de <strong>${groups.length}</strong></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="stagePrev">← Anterior</button>
+            <button id="stageToggleDel" class="${isDel ? '' : 'primary'}">
+              ${isDel ? '✓ Medalhas Entregues (Desmarcar)' : 'Marcar como Entregue e Avançar'}
+            </button>
+            <button id="stageNext">Próximo →</button>
+          </div>
+        </div>
+        <div class="stage-athlete">${escapeAttr(g.atleta)}</div>
+        <div class="stage-sub">Total a receber: <strong>${g.total} medalha(s)</strong></div>
+        ${modBlocks}
+      `;
+
+      document.getElementById('stagePrev').addEventListener('click', () => {
+        stageIndex--;
+        renderStage();
+      });
+      document.getElementById('stageNext').addEventListener('click', () => {
+        stageIndex++;
+        renderStage();
+      });
+      document.getElementById('stageToggleDel').addEventListener('click', () => {
+        toggleDelivered(g.atleta);
+      });
+    }
+
+    function shortMod(mod) {
+      if (mod === "DESAFIO DO AÇO") return "D.AÇO";
+      return mod;
+    }
+
+    function shortCat(cat) {
+      const c = cat.toUpperCase();
+      if (c === "OVERALL") return "OV";
+      if (c === "SUPER SENIOR" || c === "SUPER SÊNIOR" || c === "SUPER SENJOR") return "SS";
+      if (c === "GRAND SENIOR" || c === "GRAND SÊNIOR" || c === "GRAND SENJOR") return "GS";
+      if (c === "SENIOR" || c === "SÊNIOR") return "SR";
+      if (c === "LADY SENIOR") return "LS";
+      if (c === "LADY" || c === "DAMA") return "LD";
+      if (c === "INICIANTE") return "INI";
+      return cat;
+    }
+
+    function renderPrintSheet() {
+      const area = document.getElementById('printSheetArea');
+      const mode = document.getElementById('printLayoutMode').value;
+      const pendFilter = document.getElementById('printOnlyPending').value;
+
+      if (mode === 'modalidade') {
+        const mods = ["ACG", "TRP", "DESAFIO DO AÇO", "NRA", "SR", "IPSC"];
+        const blocks = mods.map(mod => {
+          const modItems = RAW_DATA.filter(r => r.modalidade === mod);
+          const divMap = new Map();
+          modItems.forEach(r => {
+            if (!divMap.has(r.divisao)) divMap.set(r.divisao, new Map());
+            const catMap = divMap.get(r.divisao);
+            if (!catMap.has(r.categoria)) catMap.set(r.categoria, []);
+            catMap.get(r.categoria).push(r);
+          });
+          const divHtml = [...divMap.entries()].map(([divName, catMap]) => {
+            const catsHtml = [...catMap.entries()].map(([catName, winners]) => {
+              winners.sort((a, b) => a.posicao - b.posicao);
+              const wList = winners.map(w => `<strong>${w.posicao}º</strong> ${escapeAttr(w.atleta)}`).join(' · ');
+              return `<div class="pm-cat-line"><span class="pm-cat-name">${escapeAttr(catName)}:</span> ${wList}</div>`;
+            }).join('');
+            return `<div class="pm-block"><div class="pm-div-title">${escapeAttr(divName)}</div>${catsHtml}</div>`;
+          }).join('');
+          return `<div class="pm-mod-title">${escapeAttr(mod)} (${modItems.length} medalhas)</div><div class="print-mod-columns">${divHtml}</div>`;
+        }).join('');
+
+        area.innerHTML = `
+          <div class="print-sheet-header">
+            <h2>FTPRJ 2026 — Guia Compacto de Premiação por Modalidade</h2>
+            <span>Total: ${RAW_DATA.length} medalhas • Legenda: 1º ao 5º lugar</span>
+          </div>
+          ${blocks}
+        `;
+        return;
+      }
+
+      // Modo Tabela por Atleta (A-Z)
+      const map = new Map();
+      RAW_DATA.forEach(r => {
+        if (!map.has(r.atleta)) map.set(r.atleta, []);
+        map.get(r.atleta).push(r);
+      });
+
+      let rowsData = [...map.entries()].map(([atleta, items]) => {
+        items.sort((a, b) => a.posicao - b.posicao || a.modalidade.localeCompare(b.modalidade) || a.divisao.localeCompare(b.divisao));
+        return { atleta, items, total: items.length };
+      }).sort((a, b) => a.atleta.localeCompare(b.atleta));
+
+      if (pendFilter === 'pending') {
+        rowsData = rowsData.filter(r => !deliveredSet.has(r.atleta));
+      }
+
+      const totalMed = rowsData.reduce((s, r) => s + r.total, 0);
+
+      const trs = rowsData.map((r, i) => {
+        const chips = r.items.map(it =>
+          `<span class="pt-chip"><strong>${it.posicao}º</strong> ${escapeAttr(shortMod(it.modalidade))} · ${escapeAttr(it.divisao)} (${escapeAttr(shortCat(it.categoria))})</span>`
+        ).join(' | ');
+        const checkedMark = deliveredSet.has(r.atleta) ? '✓' : '';
+        return `
+          <tr>
+            <td style="width:24px; text-align:center;"><span class="pt-box">${checkedMark}</span></td>
+            <td style="width:26px; text-align:center; color:#64748b;">${i + 1}</td>
+            <td class="pt-name" style="width:24%;">${escapeAttr(r.atleta)}</td>
+            <td class="pt-counts" style="width:36px;">${r.total}</td>
+            <td><div class="pt-medals-inline">${chips}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      area.innerHTML = `
+        <div class="print-sheet-header">
+          <h2>FTPRJ 2026 — Checklist de Entrega de Medalhas (Ordem Alfabética)</h2>
+          <span>${rowsData.length} Atletas • ${totalMed} Medalhas • Legenda: OV=Overall | SR=Sênior | SS=Super Sênior | GS=Grand Sênior | LD=Lady | LS=Lady Sênior | INI=Iniciante</span>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="text-align:center;">OK</th>
+              <th style="text-align:center;">#</th>
+              <th>Atleta</th>
+              <th style="text-align:center;">Qtd</th>
+              <th>Medalhas a Entregar (Colocação · Modalidade · Divisão · Categoria)</th>
+            </tr>
+          </thead>
+          <tbody>${trs}</tbody>
+        </table>
+      `;
+    }
+
+    function exportCSV() {
+      const rows = [["Atleta", "Modalidade", "Divisao", "Categoria", "Colocacao"]];
+      RAW_DATA.forEach(r => rows.push([r.atleta, r.modalidade, r.divisao, r.categoria, r.posicao]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "FTPRJ_2026_Medalhas.csv";
+      a.click();
+    }
+
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+    document.getElementById('btnPrintPage').addEventListener('click', () => {
+      renderPrintSheet();
+      window.print();
+    });
+    document.getElementById('btnPrintNow').addEventListener('click', () => {
+      renderPrintSheet();
+      window.print();
+    });
+    document.getElementById('printLayoutMode').addEventListener('change', renderPrintSheet);
+    document.getElementById('printOnlyPending').addEventListener('change', renderPrintSheet);
+    document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+    document.getElementById('btnExpandAll').addEventListener('click', () => expandAll(true));
+    document.getElementById('btnCollapseAll').addEventListener('click', () => expandAll(false));
+    document.getElementById('btnExpandMods').addEventListener('click', () => expandMods(true));
+    document.getElementById('btnCollapseMods').addEventListener('click', () => expandMods(false));
+
+    ['search', 'filterMod', 'filterPos', 'filterStatus', 'sortBy'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => { stageIndex = 0; render(); });
+      el.addEventListener('change', () => { stageIndex = 0; render(); });
+    });
+
+    render();
+    renderPrintSheet();
+  </script>
+</body>
+</html>
